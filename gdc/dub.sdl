@@ -10,12 +10,8 @@ targetName "uim-google-distributedcloud"
 
 // Dependencies
 
-dependency "uim-framework" version="~>26.2.1"
-dependency "vibe-d" version="*"
+dependency "vibe-d" version="~>0.10.7"
 
 // Source files
 
 sourcePaths "source"
-
-buildRequirements "allowWarnings" "silenceDeprecations"
-buildOptions "ignoreDeprecations" "debugInfo"

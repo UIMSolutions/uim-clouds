@@ -1,0 +1,5 @@
+name "testing"
+description "Offline cloud test doubles"
+license "Apache-2.0"
+targetType "library"
+dependency ":core" version="*"
