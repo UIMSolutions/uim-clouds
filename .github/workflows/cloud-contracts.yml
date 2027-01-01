@@ -1,5 +1,8 @@
 name: Cloud contracts
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -9,11 +12,11 @@ jobs:
       matrix:
         compiler: [ldc-latest, dmd-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ${{ matrix.compiler }}
       - run: python3 tools/check_packages.py
       - run: dub describe --skip-registry=all
       - run: dub build --skip-registry=all
-      - run: dub test :testing --skip-registry=all
+      - run: dub test --root=testing --skip-registry=all

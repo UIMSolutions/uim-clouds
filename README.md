@@ -26,7 +26,7 @@ With DUB, a D compiler and Python 3 installed, run from the repository root:
 python3 tools/check_packages.py
 dub describe --skip-registry=all
 dub build --skip-registry=all
-dub test :testing --skip-registry=all
+dub test --root=testing --skip-registry=all
 ```
 
 Applications depend on narrow ports and inject an implementation at startup.
