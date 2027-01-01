@@ -10,8 +10,9 @@ targetName "uim-azure"
 
 // Dependencies
 
-dependency "vibe-d" version="~>0.10.7"
+dependency "vibe-http" version="~>1.6.4"
 
 // Source files
 
 sourcePaths "source"
+dependency "uim-clouds:http" path=".."

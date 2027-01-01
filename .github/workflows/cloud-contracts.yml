@@ -18,5 +18,19 @@ jobs:
           compiler: ${{ matrix.compiler }}
       - run: python3 tools/check_packages.py
       - run: dub describe --skip-registry=all
+      - run: dub test --root=http --skip-registry=all
       - run: dub build --skip-registry=all
       - run: dub test --root=testing --skip-registry=all
+  providers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [azure, aws, btp, gcp, gdc]
+        compiler: [ldc-latest, dmd-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ${{ matrix.compiler }}
+      - run: dub test --root=${{ matrix.provider }}

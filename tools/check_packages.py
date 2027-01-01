@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 manifest = (root / "dub.sdl").read_text()
 paths = re.findall(r'^subPackage "([^"]+)"', manifest, re.M)
-expected = {"core", "testing", "aws", "azure", "gcp", "sap-btp", "google-distributedcloud"}
+expected = {"core", "testing", "http", "aws", "azure", "gcp", "sap-btp", "google-distributedcloud"}
 assert set(paths) == {p.parent.name for p in root.glob("*/dub.sdl")}
 names = []
 for path in paths:

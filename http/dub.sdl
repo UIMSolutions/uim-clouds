@@ -1,0 +1,4 @@
+name "http"
+description "Shared URI and response handling for cloud clients"
+license "Apache-2.0"
+targetType "library"

@@ -1,6 +1,6 @@
 module uim.google.distributedcloud.config;
 
-import std.json : Json, parseJSON;
+import std.json : JSONValue, JSONType, parseJSON;
 import std.file : readText;
 
 struct GDCConfig {
@@ -25,11 +25,11 @@ GDCConfig defaultConfig(string projectId, string serviceKeyPath = "") {
   cfg.tokenUri = "https://oauth2.googleapis.com/token";
   cfg.authProviderCertUrl = "https://www.googleapis.com/oauth2/v1/certs";
   cfg.region = "us-west1";
-  
+
   if (serviceKeyPath.length > 0) {
     loadServiceAccountKey(cfg, serviceKeyPath);
   }
-  
+
   return cfg;
 }
 
@@ -37,7 +37,7 @@ void loadServiceAccountKey(ref GDCConfig cfg, string keyPath) {
   try {
     auto content = readText(keyPath);
     auto json = parseJSON(content);
-    
+
     cfg.projectId = json["project_id"].str;
     cfg.privateKeyId = json["private_key_id"].str;
     cfg.privateKey = json["private_key"].str;

@@ -7,6 +7,7 @@ network services or external D packages.
 | DUB suffix | Directory | Status |
 | --- | --- | --- |
 | :core | core | ObjectStore contract |
+| :http | http | Shared URI helpers and JSON response handling |
 | :testing | testing | In-memory test fixture |
 | :aws | aws | Experimental AWS client |
 | :azure | azure | Experimental Azure client |
@@ -15,7 +16,11 @@ network services or external D packages.
 | :google-distributedcloud | gdc | Experimental Google Distributed Cloud client |
 
 The provider clients predate ObjectStore. They do not yet implement it.
-CI covers manifest structure, the default build and the memory fixture only.
+CI checks the layout, builds the default library and tests the memory fixture,
+HTTP helpers and five individual provider packages with DMD and LDC. Provider
+builds resolve vibe-http via DUB. Tests make no live requests. Non-2xx
+responses and malformed JSON raise exceptions. Empty success bodies yield
+JSON null. XML responses (including AWS EC2 Query) need a separate decoder.
 Do not use the experimental clients with production credentials.
 
 ## Offline verification
@@ -26,6 +31,7 @@ With DUB, a D compiler and Python 3 installed, run from the repository root:
 python3 tools/check_packages.py
 dub describe --skip-registry=all
 dub build --skip-registry=all
+dub test --root=http --skip-registry=all
 dub test --root=testing --skip-registry=all
 ```
 

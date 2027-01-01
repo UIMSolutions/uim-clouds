@@ -1,8 +1,9 @@
 module uim.azure.client;
 
-import std.json : Json, parseJSON;
-import std.string : format;
-import vibe.http.client : requestHTTP, HTTPClientResponse, HTTPClientSettings;
+import uim.clouds.http : decodeResponse;
+import std.json : JSONValue, JSONType;
+import std.format : format;
+import vibe.http.client : requestHTTP;
 import vibe.http.common : HTTPMethod;
 import vibe.stream.operations : readAllUTF8;
 
@@ -20,33 +21,29 @@ class AzureClient {
     return cfg;
   }
 
-  Json get(string path, string[string] query = null) {
-    return requestJson(HTTPMethod.GET, path, query, Json(null));
+  JSONValue get(string path, string[string] query = null) {
+    return requestJson(HTTPMethod.GET, path, query, JSONValue(null));
   }
 
-  Json post(string path, string[string] query, Json body) {
+  JSONValue post(string path, string[string] query, JSONValue body) {
     return requestJson(HTTPMethod.POST, path, query, body);
   }
 
-  private Json requestJson(HTTPMethod method, string path, string[string] query, Json body) {
-    auto settings = new HTTPClientSettings;
+  private JSONValue requestJson(HTTPMethod method, string path, string[string] query, JSONValue body) {
+
     auto url = joinUrl(cfg.baseUrl, normalizePath(path)) ~ buildQuery(query);
 
-    HTTPClientResponse response = requestHTTP(url, settings, (scope req) {
+    auto response = requestHTTP(url, (scope req) {
       req.method = method;
       req.headers["Authorization"] = "Bearer " ~ cfg.accessToken;
       req.headers["Content-Type"] = "application/json";
 
-      if (body.type != Json.Type.null_) {
+      if (body.type != JSONType.null_) {
         auto payload = body.toString();
-        req.writeBody(payload);
+        req.writeBody(cast(const(ubyte)[]) payload);
       }
     });
 
-    auto content = response.bodyReader.readAllUTF8();
-    if (content.length == 0) {
-      return Json(null);
-    }
-    return parseJSON(content);
+    return decodeResponse(response.statusCode, response.bodyReader.readAllUTF8());
   }
 }

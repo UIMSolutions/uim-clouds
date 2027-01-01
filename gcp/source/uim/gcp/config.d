@@ -1,6 +1,6 @@
 module uim.gcp.config;
 
-import std.json : Json, parseJSON;
+import std.json : JSONValue, JSONType, parseJSON;
 import std.file : readText;
 
 struct GCPConfig {
@@ -22,11 +22,11 @@ GCPConfig defaultConfig(string projectId, string serviceKeyPath = "") {
   cfg.authUri = "https://accounts.google.com/o/oauth2/auth";
   cfg.tokenUri = "https://oauth2.googleapis.com/token";
   cfg.authProviderCertUrl = "https://www.googleapis.com/oauth2/v1/certs";
-  
+
   if (serviceKeyPath.length > 0) {
     loadServiceAccountKey(cfg, serviceKeyPath);
   }
-  
+
   return cfg;
 }
 
@@ -34,7 +34,7 @@ void loadServiceAccountKey(ref GCPConfig cfg, string keyPath) {
   try {
     auto content = readText(keyPath);
     auto json = parseJSON(content);
-    
+
     cfg.projectId = json["project_id"].str;
     cfg.privateKeyId = json["private_key_id"].str;
     cfg.privateKey = json["private_key"].str;
