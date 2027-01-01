@@ -3,7 +3,7 @@ module uim.google.distributedcloud.client;
 import uim.clouds.http : decodeResponse;
 import std.json : JSONValue;
 import std.format : format;
-import vibe.http.client : requestHTTP, HTTPClientResponse;
+import vibe.http.client : requestHTTP;
 import vibe.http.common : HTTPMethod;
 import vibe.stream.operations : readAllUTF8;
 
@@ -59,7 +59,7 @@ class GDCClient {
       req.headers["Content-Type"] = "application/json";
 
       if (body.length > 0) {
-        req.writeBody(body);
+        req.writeBody(cast(const(ubyte)[]) body);
       }
     });
 

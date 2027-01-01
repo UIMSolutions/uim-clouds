@@ -3,7 +3,7 @@ module uim.aws.client;
 import uim.clouds.http : decodeResponse;
 import std.json : JSONValue;
 import std.format : format;
-import vibe.http.client : requestHTTP, HTTPClientResponse;
+import vibe.http.client : requestHTTP;
 import vibe.http.common : HTTPMethod;
 import vibe.stream.operations : readAllUTF8;
 
@@ -61,7 +61,7 @@ class AWSClient {
       req.headers["X-Amz-Content-Sha256"] = sha256Hash(body);
 
       if (body.length > 0) {
-        req.writeBody(body);
+        req.writeBody(cast(const(ubyte)[]) body);
       }
     });
 

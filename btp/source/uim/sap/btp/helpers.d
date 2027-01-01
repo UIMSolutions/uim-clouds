@@ -9,7 +9,7 @@ public import uim.clouds.http : normalizePath, joinUrl, buildQuery;
 string encodeBasicAuth(string username, string password) {
   auto credentials = username ~ ":" ~ password;
   auto encoded = Base64.encode(cast(ubyte[]) credentials);
-  return "Basic " ~ encoded;
+  return "Basic " ~ encoded.idup;
 }
 
 string getBearerToken(string token) {

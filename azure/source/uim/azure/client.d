@@ -3,7 +3,7 @@ module uim.azure.client;
 import uim.clouds.http : decodeResponse;
 import std.json : JSONValue, JSONType;
 import std.format : format;
-import vibe.http.client : requestHTTP, HTTPClientResponse;
+import vibe.http.client : requestHTTP;
 import vibe.http.common : HTTPMethod;
 import vibe.stream.operations : readAllUTF8;
 
@@ -40,7 +40,7 @@ class AzureClient {
 
       if (body.type != JSONType.null_) {
         auto payload = body.toString();
-        req.writeBody(payload);
+        req.writeBody(cast(const(ubyte)[]) payload);
       }
     });
 

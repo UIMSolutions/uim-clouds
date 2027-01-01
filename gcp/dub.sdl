@@ -10,7 +10,7 @@ targetName "uim-gcp"
 
 // Dependencies
 
-dependency "vibe-http" version="~>1.3.3"
+dependency "vibe-http" version="~>1.6.4"
 
 // Source files
 
