@@ -1,45 +1,46 @@
+# UIM Clouds
 
-# UIM Clouds Framework
+The default DUB library exports only the object storage port. Pick a provider
+explicitly. The default build and memory tests require no cloud credentials,
+network services or external D packages.
 
-A collection of D language libraries for cloud, container, and virtualization management, built on over eight years of experience.
+| DUB suffix | Directory | Status |
+| --- | --- | --- |
+| :core | core | ObjectStore contract |
+| :testing | testing | In-memory test fixture |
+| :aws | aws | Experimental AWS client |
+| :azure | azure | Experimental Azure client |
+| :gcp | gcp | Experimental Google Cloud client |
+| :sap-btp | btp | Experimental SAP BTP client |
+| :google-distributedcloud | gdc | Experimental Google Distributed Cloud client |
 
-## Overview
+The provider clients predate ObjectStore. They do not yet implement it.
+CI covers manifest structure, the default build and the memory fixture only.
+Do not use the experimental clients with production credentials.
 
-This repository provides a modular framework for interacting with a variety of cloud, container, and virtualization technologies, including:
+## Offline verification
 
-- **Docker**: Manage containers, images, volumes, and networks via the Docker API.
-- **Kubernetes**: Interact with Kubernetes clusters, manage resources, and watch for events.
-- **KVM**: Control KVM/libvirt domains, storage, and networks.
-- **LXC**: Manage Linux containers, images, networks, and storage.
-- **Podman**: Work with Podman containers and pods using the Podman API.
-- **VirtualBox**: Control VirtualBox VMs, snapshots, and storage.
-- **Virtualization**: Unified interface for KVM, QEMU, Xen, and more.
-- **Linux Namespaces**: Inspect and manage Linux namespaces for process isolation.
-- **Cgroups**: (see cgroups/README.md for details)
+With DUB, a D compiler and Python 3 installed, run from the repository root:
 
-Each module is a standalone DUB package, but all share a common design and can be used together.
+```sh
+python3 tools/check_packages.py
+dub describe --skip-registry=all
+dub build --skip-registry=all
+dub test --root=testing --skip-registry=all
+```
 
-## Features
+Applications depend on narrow ports and inject an implementation at startup.
+The memory fixture isolates data by instance. It does not enforce security
+domains. Keep authorization and credential provisioning outside the fixture.
 
-- Modern D language APIs for cloud and virtualization
-- Async HTTP clients (vibe.d)
-- JSON serialization/deserialization
-- Resource lifecycle management (create, list, update, delete)
-- Real-world usage examples in each submodule
+## Migration notes
 
-## Getting Started
+The root previously requested missing docker, kubernetes, lxc, namespaces
+and podman packages. They had no DUB package directories in this revision.
+The BTP and distributed cloud package names remain unchanged.
 
-Each subdirectory contains its own README with usage, build, and test instructions. See, for example:
-
-- [docker/README.md](docker/README.md)
-- [kubernetes/README.md](kubernetes/README.md)
-- [kvm/README.md](kvm/README.md)
-- [lxc/README.md](lxc/README.md)
-- [podman/README.md](podman/README.md)
-- [virtualbox/README.md](virtualbox/README.md)
-- [virtualization/README.md](virtualization/README.md)
-- [namespaces/README.md](namespaces/README.md)
-
-## License
-
-Apache 2.0
+The legacy UIMSolutions repositories cloud-aws, cloud-azure and uim-cloud
+contain placeholder D modules. Their manifests identify unrelated packages
+(uim-postgres or uim-html). No executable or template is imported here.
+The provider modules have no UIM Framework imports, so the obsolete direct
+dependency was removed. Re-evaluate reuse when implementing concrete ports.
