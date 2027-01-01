@@ -18,6 +18,7 @@ jobs:
           compiler: ${{ matrix.compiler }}
       - run: python3 tools/check_packages.py
       - run: dub describe --skip-registry=all
+      - run: dub test --root=http --skip-registry=all
       - run: dub build --skip-registry=all
       - run: dub test --root=testing --skip-registry=all
   providers:

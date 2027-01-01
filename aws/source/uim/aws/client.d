@@ -1,6 +1,7 @@
 module uim.aws.client;
 
-import std.json : JSONValue, JSONType, parseJSON;
+import uim.clouds.http : decodeResponse;
+import std.json : JSONValue;
 import std.format : format;
 import vibe.http.client : requestHTTP, HTTPClientResponse;
 import vibe.http.common : HTTPMethod;
@@ -64,13 +65,6 @@ class AWSClient {
       }
     });
 
-    if (response.statusCode < 200 || response.statusCode >= 300)
-      throw new Exception(format("Cloud request failed (HTTP %s)", response.statusCode));
-    auto content = response.bodyReader.readAllUTF8();
-    if (content.length == 0) {
-      return JSONValue(null);
-    }
-
-    return parseJSON(content);
+    return decodeResponse(response.statusCode, response.bodyReader.readAllUTF8());
   }
 }
