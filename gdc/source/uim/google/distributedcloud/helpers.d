@@ -54,3 +54,10 @@ string buildResourcePath(string projectId, string location, string resource) {
   }
   return format("projects/%s/%s", projectId, resource);
 }
+
+unittest {
+  assert(normalizePath("") == "/");
+  assert(normalizePath("a/b") == "/a/b");
+  assert(buildQuery(null) == "");
+  assert(buildQuery(["label": "a & b"]) == "?label=a%20%26%20b");
+}

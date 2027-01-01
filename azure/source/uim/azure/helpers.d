@@ -46,3 +46,10 @@ string buildQuery(string[string] query) {
   }
   return result.data;
 }
+
+unittest {
+  assert(normalizePath("") == "/");
+  assert(normalizePath("a/b") == "/a/b");
+  assert(buildQuery(null) == "");
+  assert(buildQuery(["label": "a & b"]) == "?label=a%20%26%20b");
+}

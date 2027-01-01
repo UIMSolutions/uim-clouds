@@ -1,7 +1,7 @@
 module uim.aws.client;
 
-import std.json : Json, parseJSON;
-import std.string : format;
+import std.json : JSONValue, JSONType, parseJSON;
+import std.format : format;
 import vibe.http.client : requestHTTP, HTTPClientResponse;
 import vibe.http.common : HTTPMethod;
 import vibe.stream.operations : readAllUTF8;
@@ -20,25 +20,25 @@ class AWSClient {
     return cfg;
   }
 
-  Json get(string path, string[string] query = null) {
+  JSONValue get(string path, string[string] query = null) {
     return request(HTTPMethod.GET, path, query, "");
   }
 
-  Json post(string path, string[string] query, string body) {
+  JSONValue post(string path, string[string] query, string body) {
     return request(HTTPMethod.POST, path, query, body);
   }
 
-  Json ec2DescribeInstances() {
+  JSONValue ec2DescribeInstances() {
     auto query = ["Action": "DescribeInstances", "Version": "2016-11-15"];
     return get("", query);
   }
 
-  private Json request(HTTPMethod method, string path, string[string] query, string body) {
+  private JSONValue request(HTTPMethod method, string path, string[string] query, string body) {
     auto host = format("%s.amazonaws.com", cfg.service);
     auto baseUrl = format("https://%s", host);
     auto uri = normalizePath(path);
     auto queryString = buildQuery(query);
-    
+
     auto authHeader = signAWS(
       method == HTTPMethod.GET ? "GET" : "POST",
       host,
@@ -53,7 +53,7 @@ class AWSClient {
 
     auto url = baseUrl ~ uri ~ queryString;
 
-    HTTPClientResponse response = requestHTTP(url, (scope req) {
+    auto response = requestHTTP(url, (scope req) {
       req.method = method;
       req.headers["Authorization"] = authHeader;
       req.headers["X-Amz-Date"] = getAWSDatetime();
@@ -64,16 +64,13 @@ class AWSClient {
       }
     });
 
+    if (response.statusCode < 200 || response.statusCode >= 300)
+      throw new Exception(format("Cloud request failed (HTTP %s)", response.statusCode));
     auto content = response.bodyReader.readAllUTF8();
     if (content.length == 0) {
-      return Json(null);
+      return JSONValue(null);
     }
 
-    // Try to parse as JSON, fall back to null if not JSON
-    try {
-      return parseJSON(content);
-    } catch {
-      return Json(null);
-    }
+    return parseJSON(content);
   }
 }

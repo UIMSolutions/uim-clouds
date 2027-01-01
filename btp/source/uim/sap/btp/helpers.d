@@ -66,3 +66,10 @@ string createServicePath(string service, string path) {
   }
   return "/" ~ service ~ path;
 }
+
+unittest {
+  assert(normalizePath("") == "/");
+  assert(normalizePath("a/b") == "/a/b");
+  assert(buildQuery(null) == "");
+  assert(buildQuery(["label": "a & b"]) == "?label=a%20%26%20b");
+}

@@ -2,13 +2,14 @@ module uim.aws.helpers;
 
 import std.array : appender;
 import std.uri : encodeComponent;
-import std.digest.sha : sha256Of;
-import std.digest.hmac : hmac;
+import std.digest.sha : sha256Of, SHA256;
+import std.digest.hmac : HMAC;
+import std.string : representation;
 import std.base64 : Base64;
-import std.conv : hexString, toHexString;
+import std.digest : toHexString;
 import std.datetime.systime : Clock;
 import std.format : format;
-import std.ascii : toLower;
+import std.uni : toLower;
 
 string normalizePath(string path) {
   if (path.length == 0) {
@@ -70,7 +71,9 @@ string sha256Hash(string data) {
 }
 
 string hmacSha256(string key, string message) {
-  auto result = hmac!sha256(cast(ubyte[]) key, cast(ubyte[]) message);
+  auto mac = HMAC!SHA256(key.representation);
+  mac.put(message.representation);
+  auto result = mac.finish();
   return toHexString(result[]).toLower();
 }
 
@@ -93,12 +96,12 @@ string signAWS(
   string canonicalMethod = method;
   string canonicalUri = uri.length == 0 ? "/" : uri;
   string canonicalQueryString = queryString;
-  
+
   string canonicalHeaders = format("host:%s\nx-amz-content-sha256:%s\nx-amz-date:%s\n",
     host, hashedPayload, amzDatetime);
-  
+
   string signedHeaders = "host;x-amz-content-sha256;x-amz-date";
-  
+
   string canonicalRequest = format("%s\n%s\n%s\n%s\n%s\n%s",
     canonicalMethod,
     canonicalUri,
@@ -133,4 +136,11 @@ string signAWS(
   );
 
   return authHeader;
+}
+
+unittest {
+  assert(normalizePath("") == "/");
+  assert(normalizePath("a/b") == "/a/b");
+  assert(buildQuery(null) == "");
+  assert(buildQuery(["label": "a & b"]) == "?label=a%20%26%20b");
 }
